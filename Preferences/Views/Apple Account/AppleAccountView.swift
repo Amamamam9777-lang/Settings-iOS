@@ -9,13 +9,13 @@ struct AppleAccountView: View {
             .init(title: "Personal Information", symbol: "person.text.rectangle.fill", tint: .gray, pngIcon: "Personal", destination: .detail("Personal Information", "person.text.rectangle.fill")),
             .init(title: "Sign-In & Security", symbol: "checkmark.shield.fill", tint: .white, pngIcon: "Security", destination: .detail("Sign-In & Security", "checkmark.shield.fill")),
             .init(title: "Payment & Shipping", symbol: "creditcard.fill", tint: .white, pngIcon: "Payment", destination: .detail("Payment & Shipping", "creditcard.fill")),
-            .init(title: "Subscriptions", symbol: "arrow.clockwise.circle", tint: .white, pngIcon: "Subscriptions", destination: .detail("Subscriptions", "arrow.clockwise.circle"))
+            .init(title: "Subscriptions", subtitle: "deraate6@gmail.com", symbol: "arrow.clockwise.circle", tint: .white, pngIcon: "Subscriptions", destination: .detail("Subscriptions", "arrow.clockwise.circle"))
         ],
         [
             .init(title: "iCloud", symbol: "cloud.fill", tint: Color(red: 0.25, green: 0.68, blue: 1), pngIcon: "iCloud", status: "5 GB", destination: .icloud),
             .init(title: "Family", symbol: "person.3.fill", tint: .cyan, pngIcon: "Family", status: "Set Up", destination: .detail("Family", "person.3.fill")),
             .init(title: "Find My", symbol: "dot.radiowaves.left.and.right", tint: .green, pngIcon: "FindMy", destination: .detail("Find My", "dot.radiowaves.left.and.right")),
-            .init(title: "Media & Purchases", symbol: "appstore.fill", tint: .blue, pngIcon: "Media", destination: .detail("Media & Purchases", "appstore.fill")),
+            .init(title: "Media & Purchases", subtitle: "deraate6@gmail.com", symbol: "appstore.fill", tint: .blue, pngIcon: "Media", destination: .detail("Media & Purchases", "appstore.fill")),
             .init(title: "Sign in with Apple", symbol: "apple.logo", tint: .white, pngIcon: "SignApple", destination: .detail("Sign in with Apple", "apple.logo"))
         ]
     ]
@@ -24,7 +24,7 @@ struct AppleAccountView: View {
         CustomList(title: "Apple Account") {
             VStack(spacing: 8) {
                 DemoAvatar(size: 126)
-                Text("88")
+                Text("Game")
                     .font(.system(size: 34, weight: .semibold))
                     .foregroundStyle(.primary)
                 Text("amamamam9777@icloud.com")
@@ -88,6 +88,7 @@ private struct DemoAccountItem: Identifiable {
     enum Destination { case icloud, detail(String, String) }
     let id = UUID()
     let title: String
+    var subtitle: String = ""
     let symbol: String
     let tint: Color
     var pngIcon: String? = nil
@@ -97,13 +98,45 @@ private struct DemoAccountItem: Identifiable {
 
 private struct DemoAccountRow: View {
     let item: DemoAccountItem
+    @State private var showingMedia = false
+    @State private var showingAccount = false
+    @State private var loading = false
     var body: some View {
+        if item.title == "Media & Purchases" {
+            Button { showingMedia = true } label: { rowContent }
+                .confirmationDialog("", isPresented: $showingMedia) {
+                    Button("Sign Out", role: .destructive) {}
+                    Button("View Account") { showingAccount = true }
+                    Button("Cancel", role: .cancel) {}
+                }
+                .sheet(isPresented: $showingAccount) { ProgressView() }
+        } else if item.title == "Payment & Shipping" {
+            Button { loading = true } label: {
+                HStack { rowContent; if loading { ProgressView() } }
+            }
+            .task(id: loading) {
+                guard loading else { return }
+                try? await Task.sleep(for: .seconds(3))
+                loading = false
+            }
+        } else {
+            link
+        }
+    }
+
+    private var link: some View {
         Group {
             switch item.destination {
             case .icloud:
                 NavigationLink { DemoICloudView() } label: { rowContent }
             case let .detail(title, symbol):
-                NavigationLink { DemoAccountDetailView(title: title, symbol: symbol) } label: { rowContent }
+                NavigationLink {
+                    switch title {
+                    case "Personal Information": DemoPersonalView()
+                    case "Sign-In & Security": DemoSecurityView()
+                    default: DemoAccountDetailView(title: title, symbol: symbol)
+                    }
+                } label: { rowContent }
             }
         }
     }
@@ -111,8 +144,12 @@ private struct DemoAccountRow: View {
     private var rowContent: some View {
         HStack(spacing: 14) {
             DemoServiceIcon(symbol: item.symbol, tint: item.tint, pngName: item.pngIcon)
-            Text(item.title)
-                .foregroundStyle(.primary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.title).foregroundStyle(.primary)
+                if !item.subtitle.isEmpty {
+                    Text(item.subtitle).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
             Spacer(minLength: 8)
             if !item.status.isEmpty {
                 Text(item.status)
@@ -120,7 +157,7 @@ private struct DemoAccountRow: View {
             }
         }
         .contentShape(Rectangle())
-        .padding(.vertical, 5)
+        .padding(.vertical, 1)
     }
 }
 
@@ -160,7 +197,7 @@ private struct DemoServiceIcon: View {
                 }
             }
         }
-        .frame(width: 36, height: 36)
+        .frame(width: 29, height: 29)
         .accessibilityHidden(true)
     }
 }
@@ -181,41 +218,136 @@ private struct DemoPhoneGlyph: View {
     }
 }
 
-struct DemoICloudView: View {
-    @State private var photos = true
-    @State private var drive = true
-    @State private var passwords = true
-    @State private var notes = true
-    @State private var messages = false
-    @State private var mail = false
+private func valueLink(_ title: String, _ value: String = "") -> some View {
+    NavigationLink {
+        CustomList(title: title) {}
+    } label: {
+        LabeledContent(title, value: value)
+    }
+}
+
+struct DemoPersonalView: View {
+    @State private var sharing = false
+    @State private var showingDate = false
+    @State private var birthday = Calendar.current.date(from: DateComponents(year: 1993, month: 11, day: 2)) ?? .now
 
     var body: some View {
-        CustomList(title: "iCloud") {
+        CustomList(title: "Personal Information") {
+            VStack(spacing: 24) {
+                DemoAvatar(size: 190)
+                Button("Change") {}.buttonStyle(.bordered).buttonBorderShape(.capsule)
+            }
+            .frame(maxWidth: .infinity)
+            .listRowBackground(Color.clear)
             Section {
-                HStack(spacing: 14) {
-                    DemoServiceIcon(symbol: "cloud.fill", tint: .cyan, pngName: "iCloud").frame(width: 42, height: 42)
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text("iCloud Storage").font(.headline)
-                        Text("1.2 GB of 5 GB Used").font(.subheadline).foregroundStyle(.secondary)
-                        GeometryReader { geometry in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(Color.gray.opacity(0.25))
-                                Capsule().fill(Color.blue).frame(width: geometry.size.width * 0.24)
-                            }
-                        }.frame(height: 6)
+                valueLink("Name", "Game")
+                Button { showingDate = true } label: {
+                    LabeledContent("Date of birth", value: birthday.formatted(.dateTime.day().month(.wide).year()))
+                }
+                .foregroundStyle(.primary)
+            }
+            Section { Toggle("Name and Photo Sharing", isOn: $sharing) }
+            Section { valueLink("Age Range for Apps", "Ask First") }
+            Section { valueLink("Communication Preferences") }
+            Button("See how your data is managed...") {}
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+        }
+        .sheet(isPresented: $showingDate) {
+            DatePicker("Date of birth", selection: $birthday, displayedComponents: .date)
+                .datePickerStyle(.graphical)
+                .padding()
+                .presentationDetents([.medium])
+        }
+    }
+}
+
+struct DemoSecurityView: View {
+    var body: some View {
+        CustomList(title: "Sign-In & Security") {
+            Section {
+                valueLink("amamamam9777@icloud.com")
+                Button("Add email or phone number") {}
+            } header: {
+                Text("Email & Phone Numbers")
+            } footer: {
+                Text("These email addresses and phone numbers can be used to sign in, verify your identity and help recover your account.")
+            }
+            Section {
+                Button("Change Password") {}
+                valueLink("Two-Factor Authentication")
+            } header: {
+                Text("Security")
+            } footer: {
+                Text("Your trusted devices and phone numbers are used to verify your identity when signing in.")
+            }
+            Section {
+                valueLink("Recovery Contacts", "Set up")
+                valueLink("Recovery Key", "Set up")
+            } header: {
+                Text("Recovery Methods")
+            } footer: {
+                Text("Regain access to your account and data if you forget your password or device passcode.")
+            }
+            Section {
+                valueLink("Legacy Contact", "Set up")
+            } footer: {
+                Text("A legacy contact is someone you trust to have access to the data in your account after your death.")
+            }
+            Section { valueLink("Automatic Verification", "On") }
+        }
+    }
+}
+
+struct DemoICloudView: View {
+    private let tiles = [("Photos", "VApp53", "0 Items"), ("Drive", "VApp20", "Off"), ("Passwords", "VApp51", ""), ("Notes", "VApp49", ""), ("Messages", "VApp44", "Off"), ("Mail", "VApp40", "22 MB")]
+
+    var body: some View {
+        CustomList(title: "") {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("iCloud")
+                Text("Game").foregroundStyle(.secondary)
+            }
+            .font(.title.bold())
+            .listRowBackground(Color.clear)
+            Section {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text("Storage")
+                        ProgressView(value: 0.08).tint(.green).frame(width: 90)
                     }
-                }.padding(.vertical, 8)
-                NavigationLink { DemoAccountDetailView(title: "Manage Account Storage", symbol: "externaldrive.fill") } label: { Label("Manage Account Storage", systemImage: "externaldrive.fill") }
-                NavigationLink { DemoAccountDetailView(title: "Change Storage Plan", symbol: "plus.circle.fill") } label: { Label("Change Storage Plan", systemImage: "plus.circle.fill") }
+                    Text("22.6 MB of 5 GB").font(.subheadline).foregroundStyle(.secondary)
+                }
+                Button("Upgrade to 50 GB for $0.99/month") {}
             }
+            Section { valueLink("Recommended for You") }
             Section("Saved to iCloud") {
-                Toggle(isOn: $photos) { Label("Photos", systemImage: "photo.fill") }
-                Toggle(isOn: $drive) { Label("iCloud Drive", systemImage: "folder.fill") }
-                Toggle(isOn: $passwords) { Label("Passwords and Keychain", systemImage: "key.horizontal.fill") }
-                Toggle(isOn: $notes) { Label("Notes", systemImage: "note.text") }
-                Toggle(isOn: $messages) { Label("Messages in iCloud", systemImage: "message.fill") }
-                Toggle(isOn: $mail) { Label("iCloud Mail", systemImage: "envelope.fill") }
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
+                    ForEach(tiles, id: \.0) { tile in
+                        HStack {
+                            IconView(tile.1)
+                            VStack(alignment: .leading) {
+                                Text(tile.0).font(.subheadline.weight(.semibold))
+                                if !tile.2.isEmpty { Text(tile.2).font(.caption).foregroundStyle(.secondary) }
+                            }
+                            Spacer()
+                        }
+                        .padding(10)
+                        .frame(height: 70)
+                        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 16))
+                    }
+                }
             }
+            Section { valueLink("iCloud Backup", "Off") }
+            Section("Get More with iCloud+") {
+                LabeledContent("Up to 12 TB of storage") {}
+                LabeledContent("Share with your family") {}
+                LabeledContent("Create events") {}
+                LabeledContent("Private Relay") {}
+                Button("Upgrade to iCloud+") {}
+            }
+            Section { valueLink("Advanced Data Protection", "Off") }
+            Section { valueLink("iCloud.com", "Off") }
         }
     }
 }
@@ -242,8 +374,8 @@ struct DemoDeviceInfoView: View {
                 content: {
                     LabeledContent("Model", value: "iPhone 13 Pro")
                     LabeledContent("Version", value: "iOS 26.5")
-                    LabeledContent("Serial Number", value: "DEMO-SERIAL-0000")
-                    LabeledContent("IMEI", value: "Not provided")
+                    LabeledContent("Serial Number", value: "••••••••••")
+                    LabeledContent("IMEI", value: "•• •••••• •••••• •")
                 },
                 header: {
                     Text("Device Info")
@@ -252,11 +384,6 @@ struct DemoDeviceInfoView: View {
                     Text("Demo device information. These values are not read from the actual device.")
                 }
             )
-            Section {
-                Text("This is a demo interface. No real Apple Account is signed in.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
         }
     }
 }
@@ -265,14 +392,7 @@ struct DemoAccountDetailView: View {
     let title: String
     let symbol: String
     var body: some View {
-        CustomList(title: title) {
-            Section {
-                Label(title, systemImage: symbol)
-                Text("Demo screen. This feature is not connected to Apple services.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-        }
+        CustomList(title: title) {}
     }
 }
 
