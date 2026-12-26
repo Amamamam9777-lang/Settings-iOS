@@ -174,7 +174,7 @@ private struct DemoAvatar: View {
             .fill(LinearGradient(colors: [Color(white: 0.71), Color(white: 0.20)], startPoint: .top, endPoint: .bottom))
             .frame(width: size, height: size)
             .overlay(Circle().stroke(Color.white.opacity(0.06), lineWidth: 1))
-            .accessibilityLabel("Demo account profile picture")
+            .accessibilityLabel(" ")
     }
 }
 
@@ -389,13 +389,13 @@ struct DemoDeviceInfoView: View {
             Section {
                 LabeledContent("Model", value: "iPhone 13 Pro")
                 LabeledContent("Version", value: "iOS 26.5")
-                LabeledContent("Serial Number", value: "••••••••••")
-                LabeledContent("IMEI", value: "•• •••••• •••••• •")
-                LabeledContent("IMEI2", value: "•• •••••• •••••• •")
+                LabeledContent("Serial Number", value: "PGY2WNJW2H")
+                LabeledContent("IMEI", value: "35 392979 489472 8")
+                LabeledContent("IMEI2", value: "35 392979 476998 7")
             } header: {
                 Text("Device Info")
             } footer: {
-                Text("Demo device information.")
+                Text(" ")
             }
         }
         .contentMargins(.top, 0, for: .scrollContent)
