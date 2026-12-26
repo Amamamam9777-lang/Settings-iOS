@@ -412,7 +412,18 @@ enum StorageDemoData {
         StorageApp(id: "iclouddrive", name: "iCloud Drive", megabytes: 0.037, lastUsed: nil),
         StorageApp(id: "igwa", name: "Instagram, Inc. and WhatsApp Inc.", megabytes: 0.012, lastUsed: nil),
         ]
-        return base.map { app in
+        let hiddenStorageApps: Set<String> = [
+            "duckslop", "wireguard", "cape", "shortcuts", "esign", "browser",
+            "tips", "deepseek", "filza", "localdev", "mafia 2", "multiagent",
+            "mxforge", "shareit", "sideinstaller", "билайн", "github", "capcut",
+            "x", "gemini", "venice", "piik", "speedtest", "send anywhere",
+            "music", "ksign", "filza mod", "appstore2"
+        ]
+        return base.filter { app in
+            let id = app.id.lowercased()
+            let name = app.name.lowercased()
+            return !hiddenStorageApps.contains(id) && !hiddenStorageApps.contains(name)
+        }.map { app in
             var copy = app
             if let d = details[app.id] {
                 copy.version = d.version
@@ -600,7 +611,6 @@ struct PhoneStorageView: View {
                 }
             }
         }
-        .scaleEffect(0.9, anchor: .top)
         .listStyle(.insetGrouped)
         .navigationTitle(UIDevice.iPad ? "iPad Storage" : "iPhone Storage")
         .navigationBarTitleDisplayMode(.inline)
@@ -718,6 +728,7 @@ private struct StorageUsageCard: View {
             }
         }
         .padding(.vertical, 6)
+        .scaleEffect(0.9, anchor: .topLeading)
     }
 
     private func legend(_ title: String, _ color: Color) -> some View {
@@ -756,6 +767,7 @@ private struct StorageRecommendationCard: View {
                 .foregroundStyle(.secondary)
         }
         .padding(.vertical, 6)
+        .scaleEffect(0.9, anchor: .leading)
     }
 }
 
@@ -781,6 +793,7 @@ private struct StorageAppRow: View {
                     .foregroundStyle(.secondary)
             }
             .padding(.vertical, 2)
+            .scaleEffect(0.9, anchor: .leading)
         }
     }
 }
@@ -801,6 +814,7 @@ private struct StorageSystemRow: View {
                 Text(sizeText).foregroundStyle(.secondary)
             }
             .padding(.vertical, 2)
+            .scaleEffect(0.9, anchor: .leading)
         }
     }
 }
