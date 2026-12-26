@@ -57,7 +57,7 @@ struct AppsView: View {
         AppInfo(name: "Phone", icon: "VApp52", section: "P", key: "app.Phone"),
         AppInfo(name: "Photos", icon: "VApp53", section: "P", key: "Photos"),
         AppInfo(name: "Preview", icon: "VApp54", section: "P", key: "app.Preview"),
-        AppInfo(name: "PUBG MOBILE", icon: "VApp55", section: "P", key: "app.PUBG1"),
+        AppInfo(name: "PUBG MOBILE", icon: "VApp56", section: "P", key: "app.PUBG2"),
         AppInfo(name: "Reminders", icon: "VApp57", section: "R", key: "Reminders"),
         AppInfo(name: "Runestone", icon: "VApp58", section: "R", key: "app.Runestone"),
         AppInfo(name: "Safari", icon: "VApp59", section: "S", key: "Safari"),
