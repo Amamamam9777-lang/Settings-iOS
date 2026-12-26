@@ -270,7 +270,16 @@ struct AppInfo {
 
 private struct HiddenAppsPlaceholderView: View {
     var body: some View {
-        ContentUnavailableView("No Hidden Apps", systemImage: "square.stack.3d.up.slash.fill")
+        VStack(spacing: 16) {
+            Image(systemName: "square.stack.3d.up.slash.fill")
+                .font(.system(size: 60))
+                .foregroundStyle(.secondary)
+            Text("No Hidden Apps")
+                .font(.largeTitle.bold())
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemGroupedBackground))
     }
 }
 
