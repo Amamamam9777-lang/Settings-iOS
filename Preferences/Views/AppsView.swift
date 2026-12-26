@@ -10,9 +10,9 @@ import LocalAuthentication
 
 /// View for Settings > Apps (static, visual-only list)
 struct AppsView: View {
-    @Environment(PrimarySettingsListModel.self) private var model
     @State private var searchText = ""
     @State private var isAuthenticating = false
+    @State private var showingHidden = false
     private let path = "/System/Library/Settings/InstalledApps.settings"
     private let apps: [AppInfo] = [
         AppInfo(name: "AI Communication", icon: "VApp00", section: "A", key: "app.AI Communication"),
@@ -151,13 +151,13 @@ struct AppsView: View {
             prompt: "Search Apps".localized(path: path)
         )
         .scrollIndicators(.hidden)
+        .navigationDestination(isPresented: $showingHidden) { HiddenAppsPlaceholderView() }
     }
 
     /// Unlocks Hidden Apps with Face ID / Touch ID, falling back to the device passcode.
     private func openHiddenApps() {
         guard !isAuthenticating else { return }
         isAuthenticating = true
-        RouteRegistry.shared.register("apps.hidden") { HiddenAppsPlaceholderView() }
         Task { @MainActor in
             defer { isAuthenticating = false }
             let success = (try? await LAContext().evaluatePolicy(
@@ -165,7 +165,7 @@ struct AppsView: View {
                 localizedReason: "Unlock Hidden Apps."
             )) ?? false
             if success {
-                model.path.append("apps.hidden")
+                showingHidden = true
             }
         }
     }
@@ -306,7 +306,7 @@ private struct FakeAppView: View {
                 }
             }
             Section("Preferred Language") {
-                link("Language", "network", .blue, value: language)
+                link("Language", "com.apple.graphic-icon.language", value: language)
             }
             if games {
                 Section {
@@ -319,34 +319,27 @@ private struct FakeAppView: View {
     @ViewBuilder
     private func row(for row: FakeRow) -> some View {
         switch row {
-        case .contacts(let v): link("Contacts", "person.crop.circle.fill", .gray, value: v)
-        case .photos(let v): link("Photos", "photo.fill", .pink, value: v)
-        case .microphone(let on): toggle(row, "Microphone", "mic.fill", .orange, on)
-        case .camera(let on): toggle(row, "Camera", "camera.fill", .gray, on)
-        case .notifications(let v): link("Notifications", "bell.badge.fill", .red, subtitle: v)
-        case .localNetwork: toggle(row, "Local Network", "network", .blue, false)
-        case .siri: link("Siri", "waveform.circle.fill", .purple)
-        case .search: link("Search", "magnifyingglass", .gray)
-        case .liveActivities: toggle(row, "Live Activities", "clock.badge.fill", .blue, true)
-        case .refresh: toggle(row, "Background App Refresh", "arrow.clockwise.square.fill", .gray, false)
-        case .mobileData: toggle(row, "Mobile Data", "antenna.radiowaves.left.and.right", .green, true)
+        case .contacts(let v): link("Contacts", "VApp13", value: v)
+        case .photos(let v): link("Photos", "VApp53", value: v)
+        case .microphone(let on): toggle(row, "Microphone", "com.apple.graphic-icon.microphone-access", on)
+        case .camera(let on): toggle(row, "Camera", "com.apple.graphic-icon.camera", on)
+        case .notifications(let v): link("Notifications", "com.apple.graphic-icon.notifications", subtitle: v)
+        case .localNetwork: toggle(row, "Local Network", "com.apple.graphic-icon.local-network", false)
+        case .siri: link("Siri", "com.apple.application-icon.siri")
+        case .search: link("Search", "com.apple.graphic-icon.search")
+        case .liveActivities: toggle(row, "Live Activities", "com.apple.graphic-icon.live-activities", true)
+        case .refresh: toggle(row, "Background App Refresh", "com.apple.graphic-icon.background-app-refresh", false)
+        case .mobileData: toggle(row, "Mobile Data", "com.apple.graphic-icon.cellular-settings", true)
         }
     }
 
-    private func icon(_ name: String, _ color: Color) -> some View {
-        Image(systemName: name)
-            .foregroundStyle(color)
-            .frame(width: 29, height: 29)
-            .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 7))
-    }
-
-    private func toggle(_ row: FakeRow, _ title: String, _ symbol: String, _ color: Color, _ initial: Bool) -> some View {
+    private func toggle(_ row: FakeRow, _ title: String, _ icon: String, _ initial: Bool) -> some View {
         Toggle(isOn: Binding(get: { toggles[row] ?? initial }, set: { toggles[row] = $0 })) {
-            Label { Text(title) } icon: { icon(symbol, color) }
+            Label { Text(title) } icon: { IconView(icon) }
         }
     }
 
-    private func link(_ title: String, _ symbol: String, _ color: Color, value: String = "", subtitle: String = "") -> some View {
+    private func link(_ title: String, _ icon: String, value: String = "", subtitle: String = "") -> some View {
         NavigationLink {
             Color(.systemGroupedBackground).ignoresSafeArea().navigationTitle(title)
         } label: {
@@ -357,7 +350,7 @@ private struct FakeAppView: View {
                     Text(title)
                     if !subtitle.isEmpty { Text(subtitle) }
                 }
-            } icon: { icon(symbol, color) }
+            } icon: { IconView(icon) }
         }
     }
 }
