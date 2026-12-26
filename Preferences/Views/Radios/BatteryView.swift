@@ -199,7 +199,7 @@ struct BatteryView: View {
                 batteryLine
                 Toggle("Low Power Mode", isOn: $lowPowerMode)
             }
-            Text("iPhone will temporarily reduce some background activities, processing speed, and display refresh rate and brightness, and limit certain features such as 5G, iCloud syncing, mail fetch and more.\n\nUsage charts and health details are demo data.")
+            Text("iPhone will temporarily reduce some background activities, processing speed, and display refresh rate and brightness, and limit certain features such as 5G, iCloud syncing, mail fetch and more.\n\n ")
                 .font(.footnote).foregroundStyle(BatteryPalette.muted).padding(.horizontal, 32)
         }
     }
@@ -346,7 +346,7 @@ private struct BatteryUsageDetailView: View {
                     batteryLine
                     Button(showAllApps ? "Show Less" : "Show More") { showAllApps.toggle() }
                 }
-                Text("Demonstration statistics only.").font(.footnote).foregroundStyle(BatteryPalette.muted).padding(.horizontal, 32)
+                Text(" ").font(.footnote).foregroundStyle(BatteryPalette.muted).padding(.horizontal, 32)
             }
             .padding(.vertical, 12)
         }
@@ -502,7 +502,7 @@ private struct BatteryHealthDetailView: View {
                 Text("Built-in dynamic software and hardware systems will help counter performance impacts that may be noticed as your iPhone battery chemically ages.")
             }
             Section { Toggle("Optimised Battery Charging", isOn: $optimizedCharging) } footer: {
-                Text("To reduce battery ageing, iPhone learns from your daily charging routine so it can wait to finish charging past 80% until you need to use it.\n\nDemo health values.")
+                Text("To reduce battery ageing, iPhone learns from your daily charging routine so it can wait to finish charging past 80% until you need to use it.\n\n ")
             }
         }
         .navigationTitle("Battery Health & Charging")
@@ -532,7 +532,7 @@ private struct BatteryAppDetailView: View {
                     Text("About Activity").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
                     Text("On Screen is the amount of time the app was active on screen. Background is the amount of time the app was active while not on screen.")
                         .font(.system(size: 13)).foregroundStyle(BatteryPalette.muted)
-                    Text("These usage values are fictional demonstration data.").font(.system(size: 12)).foregroundStyle(BatteryPalette.muted)
+                    Text(" ").font(.system(size: 12)).foregroundStyle(BatteryPalette.muted)
                 }.padding(18).background(BatteryPalette.card, in: RoundedRectangle(cornerRadius: 22))
             }.padding(20)
         }.background(BatteryPalette.background.ignoresSafeArea()).navigationTitle(app.name).navigationBarTitleDisplayMode(.inline).preferredColorScheme(.dark)
